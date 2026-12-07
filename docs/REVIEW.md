@@ -11,6 +11,9 @@ show licence compliance, secrets or whether a claim is true.
   modified? (Apache License 2.0, section 4.)
 - Is `NOTICE` updated, and still shipped in the wheel, source package and image?
 - Is the source licence compatible with Apache 2.0?
+- `tests/test_license_notices.py` checks the headers of the driver modules. A
+  new module that is not derived from Zuul needs the test adjusted, not the
+  notices copied.
 
 ## Safety
 
