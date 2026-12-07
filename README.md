@@ -66,7 +66,8 @@ Results are in `docs/BASELINE.md`, observed Forgejo behaviour in
 | `docker/` | Image: official Zuul + loader change + this package |
 | `tools/` | `compat.sh`, `e2e-matrix.sh` |
 
-Changes go through pull requests; releases are made from `main` after testing.
+Changes go through pull requests, reviewed against `docs/REVIEW.md`; releases
+are made from `main` after testing.
 
 ## Licence
 
