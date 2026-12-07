@@ -1,0 +1,68 @@
+name: lab
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:11
+    container_name: forgejo-lab
+    environment:
+      FORGEJO__server__ROOT_URL: http://forgejo:3000/
+      FORGEJO__server__DOMAIN: forgejo
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__webhook__ALLOWED_HOST_LIST: "*"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - forgejo-data:/data
+  zk:
+    image: zookeeper:3.9
+    volumes:
+      - zk-data:/data
+      - zk-datalog:/datalog
+      - ./zoo.cfg:/conf/zoo.cfg:ro
+      - ./certs:/var/certs:ro
+  mysql:
+    image: mariadb:11
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: zuul
+      MYSQL_USER: zuul
+      MYSQL_PASSWORD: secret
+      MYSQL_INITDB_SKIP_TZINFO: 1
+    volumes:
+      - lib-mysql:/var/lib/mysql
+  scheduler:
+    image: zuul-forgejo-scheduler:dev
+    platform: linux/amd64
+    command: zuul-scheduler -f
+    environment: &zenv
+      ZUUL_MYSQL_PASSWORD: secret
+    volumes: &zetc
+      - ./etc:/etc/zuul/:ro
+      - ./certs:/var/certs:ro
+    depends_on: [zk, mysql, forgejo]
+  web:
+    image: zuul-forgejo-web:dev
+    platform: linux/amd64
+    command: zuul-web -f
+    environment: *zenv
+    volumes: *zetc
+    ports:
+      - "127.0.0.1:9000:9000"
+    depends_on: [zk, mysql]
+  executor:
+    image: ${EXECUTOR_IMAGE:-zuul-forgejo-executor-lab:dev}
+    platform: linux/amd64
+    privileged: true
+    command: zuul-executor -f
+    environment: *zenv
+    volumes:
+      - ./etc:/etc/zuul/:ro
+      - ./certs:/var/certs:ro
+      - ./ssh:/var/ssh:ro
+    depends_on: [zk, mysql, scheduler]
+volumes:
+  forgejo-data:
+    name: lab_forgejo-data
+  zk-data:
+  zk-datalog:
+  lib-mysql:

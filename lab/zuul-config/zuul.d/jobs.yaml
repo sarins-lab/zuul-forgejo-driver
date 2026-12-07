@@ -1,0 +1,12 @@
+- job:
+    name: base
+    parent: null
+    description: Runs on the executor; no build node needed for this test.
+    nodeset:
+      nodes: []
+    timeout: 600
+
+- job:
+    name: demo-test
+    parent: base
+    run: playbooks/demo-test.yaml

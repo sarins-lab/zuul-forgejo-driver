@@ -1,0 +1,10 @@
+- tenant:
+    name: lab
+    source:
+      forgejo:
+        config-projects:
+          - lab/zuul-config:
+              # Zuul loads trusted config from 'master' unless told otherwise.
+              load-branch: main
+        untrusted-projects:
+          - lab/demo

@@ -1,0 +1,9 @@
+- job:
+    name: demo-node-test
+    parent: base
+    description: Runs on a real build node (VM), not on the executor.
+    nodeset:
+      nodes:
+        - name: node
+          label: ubuntu-normal
+    run: playbooks/node-test.yaml
