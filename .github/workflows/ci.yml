@@ -1,0 +1,65 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    name: Unit tests (Zuul 14.3.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: tools/test.sh 14.3.0 -v
+
+  package:
+    name: Package and licence files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - run: pip install build==1.6.1
+      - run: python -m build
+      - name: Check the wheel holds the licence files and the entry point
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          whl, = glob.glob('dist/*.whl')
+          z = zipfile.ZipFile(whl)
+          names = z.namelist()
+          for f in ('LICENSE', 'NOTICE'):
+              assert any(n.endswith('/licenses/' + f) for n in names), f + ' missing'
+          ep, = [n for n in names if n.endswith('entry_points.txt')]
+          assert 'forgejo = zuul_forgejo:ForgejoDriver' in z.read(ep).decode()
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  sast:
+    name: Static analysis (Bandit, Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - run: pip install bandit==1.9.4 semgrep==1.188.0
+      - run: bandit -r src
+      - run: semgrep scan --error --metrics=off --disable-version-check --config p/python --config p/security-audit src
