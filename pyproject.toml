@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zuul-forgejo-driver"          # working name; rename before publishing
-version = "0.1.0"
+version = "0.2.0"
 description = "Forgejo driver for Zuul, loaded through the zuul.drivers entry point"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 # Zuul itself is not listed: the driver runs inside an existing Zuul install
-# (14.2.0 with the driver-extension loader, see docs/BASELINE.md).
+# (14.3.0 with the driver-extension loader, see docs/BASELINE.md).
 dependencies = []
 
 [project.entry-points."zuul.drivers"]

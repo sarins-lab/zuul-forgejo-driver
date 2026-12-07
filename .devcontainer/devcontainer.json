@@ -2,8 +2,8 @@
 // installed on the host. In VS Code: "Dev Containers: Open Folder in Container",
 // then use the Testing panel. Change the image tag to test another release.
 {
-    "name": "zuul-forgejo-driver (Zuul 14.2.0)",
-    "image": "quay.io/zuul-ci/zuul-scheduler:14.2.0",
+    "name": "zuul-forgejo-driver (Zuul 14.3.0)",
+    "image": "quay.io/zuul-ci/zuul-scheduler:14.3.0",
     // The official image is amd64 only; Apple silicon runs it under emulation.
     "runArgs": ["--platform=linux/amd64"],
     "containerEnv": {

@@ -5,7 +5,7 @@
 #   docker build --platform linux/amd64 -f docker/Dockerfile \
 #     --build-context core=../gateops-zuul-core \
 #     --build-arg COMPONENT=scheduler -t zuul-forgejo-scheduler:dev .
-ARG ZUUL_VERSION=14.2.0
+ARG ZUUL_VERSION=14.3.0
 ARG COMPONENT=scheduler
 FROM --platform=linux/amd64 quay.io/zuul-ci/zuul-${COMPONENT}:${ZUUL_VERSION}
 # Core change: Python sources of the core repository over the installed zuul.

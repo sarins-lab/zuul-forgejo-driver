@@ -1,5 +1,20 @@
 # Compatibility and baseline
 
+## v0.2.0 compatibility: Zuul 14.3.0
+
+Verified 2026-12-07 with core tag `v14.3.0+gate` (see `compat.yaml`). The driver
+code is the same as 0.1.0.
+
+| Check | Result |
+|---|---|
+| Image build, driver loads as a package | Pass |
+| Core loader tests | 4 of 4 pass |
+| Driver unit tests | 25 of 25 pass |
+| End-to-end, Docker lab | 24 of 24 pass |
+
+Environment as for 0.1.0 (below). Upgrading Zuul from 14.2.0 changes the
+database schema and cannot be undone: back up first.
+
 ## v0.1.0 compatibility: Zuul 14.2.0
 
 Verified 2026-12-06/07 with core tag `v14.2.0+gate` (see `compat.yaml`):
@@ -49,8 +64,8 @@ Information only; not part of the v0.1.0 compatibility statement.
 
 ```
 git -C ../gateops-zuul-core fetch --tags
-tools/compat.sh ../gateops-zuul-core 14.2.0
-tools/e2e-matrix.sh ../gateops-zuul-core 14.2.0
+tools/compat.sh ../gateops-zuul-core 14.3.0
+tools/e2e-matrix.sh ../gateops-zuul-core 14.3.0
 ```
 
 `e2e-matrix.sh` needs a lab directory that already holds generated state
