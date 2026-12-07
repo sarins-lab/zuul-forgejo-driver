@@ -1,3 +1,8 @@
+# Copyright 2018 Red Hat, Inc.
+#
+# Derived from zuul/driver/gitlab/__init__.py (Zuul 14.3.0) and modified for
+# Forgejo. See the NOTICE file.
+#
 # Licensed under the Apache License, Version 2.0 (the "License"); you may
 # not use this file except in compliance with the License. You may obtain
 # a copy of the License at
