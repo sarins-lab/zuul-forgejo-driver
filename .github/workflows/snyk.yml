@@ -1,6 +1,7 @@
 # Snyk Code (static analysis). Needs the secret SNYK_TOKEN and Snyk Code enabled
 # in the Snyk organisation; it uploads the source to Snyk. The package declares
 # no dependencies, so there is nothing for Snyk Open Source to scan.
+# Runs on main also publish the results to the Snyk web UI; other runs do not.
 name: Snyk
 on:
   workflow_dispatch:
@@ -34,4 +35,9 @@ jobs:
       - if: env.SNYK_TOKEN != ''
         run: npm install -g snyk@1.1309.1
       - if: env.SNYK_TOKEN != ''
-        run: snyk code test --severity-threshold=low
+        run: |
+          args=(--severity-threshold=low)
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            args+=(--report --project-name=zuul-forgejo-driver --org=sarins-lab)
+          fi
+          snyk code test "${args[@]}"
