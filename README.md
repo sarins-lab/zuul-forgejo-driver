@@ -8,10 +8,10 @@ Working name: rename before publishing. Not an official Zuul package.
 
 ## Status
 
-Version 0.1.0. Baseline results: [docs/BASELINE.md](docs/BASELINE.md).
+Version 0.2.0. Baseline results: [docs/BASELINE.md](docs/BASELINE.md).
 Forgejo behaviour: [docs/FINDINGS.md](docs/FINDINGS.md). Requires a Zuul that loads driver
 extensions (core change in the companion repository `gateops-zuul-core`),
-compatible with Zuul 14.2.0 (v0.1.0).
+compatible with Zuul 14.3.0 (v0.2.0; for Zuul 14.2.0 use 0.1.0).
 
 | Path | What |
 |---|---|
