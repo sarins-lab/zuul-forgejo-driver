@@ -31,18 +31,18 @@ jobs:
         run: |
           [ -n "$CORE_REPO" ] || { echo "::error::variable E2E_CORE_REPO is not set"; exit 1; }
           [ -n "$TOKEN" ] || { echo "::error::secret E2E_REPOS_TOKEN is not set"; exit 1; }
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: driver
           persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.E2E_CORE_REPO }}
           token: ${{ secrets.E2E_REPOS_TOKEN }}
           path: core
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.E2E_HARNESS_REPO }}
           token: ${{ secrets.E2E_REPOS_TOKEN }}

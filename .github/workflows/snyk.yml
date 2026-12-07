@@ -21,7 +21,7 @@ jobs:
       - name: Check for a token
         if: env.SNYK_TOKEN == ''
         run: echo "::warning title=Snyk not run::SNYK_TOKEN is not set, nothing was scanned."
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.SNYK_TOKEN != ''
         with:
           persist-credentials: false
