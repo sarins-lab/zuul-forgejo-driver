@@ -23,6 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # An empty repository name would make checkout fetch this repository instead.
+      - name: Check the settings
+        env:
+          CORE_REPO: ${{ vars.E2E_CORE_REPO }}
+          TOKEN: ${{ secrets.E2E_REPOS_TOKEN }}
+        run: |
+          [ -n "$CORE_REPO" ] || { echo "::error::variable E2E_CORE_REPO is not set"; exit 1; }
+          [ -n "$TOKEN" ] || { echo "::error::secret E2E_REPOS_TOKEN is not set"; exit 1; }
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: driver
@@ -46,4 +54,11 @@ jobs:
         run: DRIVER=driver CORE=core STATE="$RUNNER_TEMP/e2e" "$HARNESS/tools/e2e-all.sh" 14.3.0 > "$RUNNER_TEMP/e2e.log" 2>&1
       - name: Summary
         if: always()
-        run: cat "$RUNNER_TEMP/e2e/logs/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          # Only the table and the harness's own ERROR lines: this log is public.
+          if [ -f "$RUNNER_TEMP/e2e/logs/summary.md" ]; then
+            cat "$RUNNER_TEMP/e2e/logs/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No results: the run stopped before the first suite." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$RUNNER_TEMP/e2e.log" ]; then grep '^ERROR:' "$RUNNER_TEMP/e2e.log" || true; fi
