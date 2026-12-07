@@ -1,8 +1,0 @@
-- project:
-    name: lab/demo
-    check:
-      jobs:
-        - demo-test
-    gate:
-      jobs:
-        - demo-test
