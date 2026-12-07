@@ -1,0 +1,10 @@
+- project:
+    name: lab/demo
+    check:
+      jobs:
+        - demo-test
+        - demo-node-test
+    gate:
+      jobs:
+        - demo-test
+        - demo-node-test

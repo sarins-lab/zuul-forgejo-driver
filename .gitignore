@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.secrets.json
+docker/build-cache/
+e2e-logs/
+dist/

@@ -1,0 +1,11 @@
+# Adds the Zuul launcher (static node provider). Use: docker compose -f compose.yaml -f proxmox/compose.node.yaml
+services:
+  launcher:
+    image: zuul-forgejo-launcher:dev
+    command: zuul-launcher -f
+    environment:
+      ZUUL_MYSQL_PASSWORD: secret
+    volumes:
+      - ./etc:/etc/zuul/:ro
+      - ./certs:/var/certs:ro
+    depends_on: [zk, mysql, scheduler]

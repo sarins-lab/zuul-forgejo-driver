@@ -1,0 +1,42 @@
+- hosts: server
+  vars:
+    lib: "{{ zuul.projects.values() | selectattr('name', 'equalto', 'lab/lib') | first }}"
+  tasks:
+    - name: Stop any earlier server
+      ansible.builtin.shell: pkill -f '[s]erver.py 8080' || true
+    - name: Copy the library, as checked out by Zuul for this change
+      ansible.builtin.copy:
+        src: "{{ zuul.executor.work_root }}/{{ lib.src_dir }}/"
+        dest: /home/zuul/lib/
+        mode: preserve
+    - name: Start the service
+      ansible.builtin.shell:
+        cmd: nohup python3 server.py 8080 > /home/zuul/server.log 2>&1 < /dev/null &
+        chdir: /home/zuul/lib
+    - name: Wait for the port
+      ansible.builtin.wait_for:
+        port: 8080
+        timeout: 20
+
+- hosts: client
+  vars:
+    app: "{{ zuul.projects.values() | selectattr('name', 'equalto', 'lab/app') | first }}"
+  tasks:
+    - name: Copy the app, as checked out by Zuul for this change
+      ansible.builtin.copy:
+        src: "{{ zuul.executor.work_root }}/{{ app.src_dir }}/"
+        dest: /home/zuul/app/
+        mode: preserve
+    - name: Call the service on the other node
+      ansible.builtin.command:
+        cmd: "python3 client.py http://{{ hostvars['server']['ansible_host'] }}:8080"
+        chdir: /home/zuul/app
+      register: out
+    - name: Show the calls
+      ansible.builtin.debug:
+        var: out.stdout_lines
+
+- hosts: server
+  tasks:
+    - name: Stop the service
+      ansible.builtin.shell: pkill -f '[s]erver.py 8080' || true
