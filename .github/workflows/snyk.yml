@@ -3,6 +3,7 @@
 # no dependencies, so there is nothing for Snyk Open Source to scan.
 name: Snyk
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
