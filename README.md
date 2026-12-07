@@ -1,25 +1,18 @@
 # zuul-forgejo-driver
 
-A [Forgejo](https://forgejo.org/) driver for [Zuul](https://zuul-ci.org/),
-shipped as a separate package: check and gate on pull requests.
+A [Forgejo](https://forgejo.org/) driver for [Zuul](https://zuul-ci.org/), shipped as a separate package: check and gate on pull requests.
 
-This is not an official Zuul package. It is early software (alpha), and the
-name is a working name.
+This is not an official Zuul package. It is early software (alpha), and the name is a working name.
 
 ## Requirements
 
-- Zuul 14.3.0 **with the driver-extension loader**: a small change that makes
-  Zuul load drivers from the `zuul.drivers` entry-point group. Stock Zuul does
-  not have it, so this package does nothing on an unmodified Zuul. We keep that
-  change in the companion repository `gateops-zuul-core`.
+- Zuul 14.3.0 **with the driver-extension loader**: a small change that makes Zuul load drivers from the `zuul.drivers` entry-point group. Stock Zuul does not have it, so this package does nothing on an unmodified Zuul. The loader change is not part of this repository.
 - Forgejo 11 (the version tested).
-- Zuul 14.2.0: only 0.1.0 was tested with it, and 0.1.0 must not be
-  redistributed (missing upstream notices). No current version supports 14.2.0.
+- Zuul 14.2.0: only 0.1.0 was tested with it, and 0.1.0 must not be redistributed (missing upstream notices). No current version supports 14.2.0.
 
 ## Install
 
-The package is not on a package index. Install the wheel into the Python
-environment of every Zuul component, then restart them:
+The package is not on a package index. Install the wheel into the Python environment of every Zuul component, then restart them:
 
 ```
 pip install --no-deps ./zuul_forgejo_driver-<version>-py3-none-any.whl
@@ -40,35 +33,25 @@ api_token=<token of the Zuul account>
 webhook_secret=<secret set on the Forgejo webhook>
 ```
 
-Point the repository webhook in Forgejo at
-`https://<zuul-web>/api/connection/forgejo/payload` with the same secret.
+Point the repository webhook in Forgejo at `https://<zuul-web>/api/connection/forgejo/payload` with the same secret.
 
-On the protected branch, require approval and the Zuul status, and allow only
-the Zuul account to merge.
+On the protected branch, require approval and the Zuul status, and allow only the Zuul account to merge.
 
 ## What works and what was not tested
 
-Works in our tests: check and gate on pull requests, merge of the tested
-commit, `recheck`, `Depends-On`, webhook signature check.
+Works in our tests: check and gate on pull requests, merge of the tested commit, `recheck`, `Depends-On`, webhook signature check.
 
-Not tested: real VMs with this packaging, a plain pip and systemd install, fork
-pull requests, labels, tags, squash and rebase merges.
-
-Results are in `docs/BASELINE.md`, observed Forgejo behaviour in
-`docs/FINDINGS.md`.
+Not tested: real VMs with this packaging, a plain pip and systemd install, fork pull requests, labels, tags, squash and rebase merges.
 
 ## Development
 
-| Path | What |
-|---|---|
-| `src/zuul_forgejo/` | The driver (connection, model, source, trigger, reporter) |
-| `tests/` | Unit tests: `tools/test.sh [zuul-version]` (needs Docker), or the dev container |
-| `lab/` | Docker lab and end-to-end scripts |
-| `docker/` | Image: official Zuul + loader change + this package |
-| `tools/` | `compat.sh`, `e2e-matrix.sh` |
+| Path                | What                                                                            |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `src/zuul_forgejo/` | The driver (connection, model, source, trigger, reporter)                       |
+| `tests/`            | Unit tests: `tools/test.sh [zuul-version]` (needs Docker), or the dev container |
+| `tools/test.sh`     | Runs the unit tests inside the official Zuul image                              |
 
-Changes go through pull requests, reviewed against `docs/REVIEW.md`; releases
-are made from `main` after testing.
+Changes go through pull requests, reviewed against `docs/REVIEW.md`; releases are made from `main` after testing.
 
 ## Licence
 
