@@ -38,6 +38,6 @@ jobs:
         run: |
           args=(--severity-threshold=low)
           if [ "$GITHUB_REF" = refs/heads/main ]; then
-            args+=(--report --project-name=zuul-forgejo-driver --org=vrsarin)
+            args+=(--report --project-name=zuul-forgejo-driver --org=sarins-lab)
           fi
           snyk code test "${args[@]}"
