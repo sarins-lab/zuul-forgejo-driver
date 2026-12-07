@@ -1,0 +1,14 @@
+zuul-forgejo-driver
+
+This product includes software developed by the Zuul project
+(https://zuul-ci.org/, https://opendev.org/zuul/zuul), licensed under the
+Apache License, Version 2.0.
+
+The files under src/zuul_forgejo/ are derived from Zuul's GitLab driver
+(zuul/driver/gitlab/) and have been modified for Forgejo. The original
+copyright notices are kept in each file:
+
+  Copyright 2018, 2019 Red Hat, Inc.
+  Copyright 2022-2024 Acme Gating, LLC
+
+This is not an official Zuul package and is not endorsed by the Zuul project.

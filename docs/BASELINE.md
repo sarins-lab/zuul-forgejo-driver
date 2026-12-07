@@ -1,5 +1,10 @@
 # Compatibility and baseline
 
+## v0.2.1: licence notices (Zuul 14.3.0)
+
+Same driver code as 0.2.0; copyright notices, `NOTICE` and package metadata
+added. Results for this version are in `compat.yaml`.
+
 ## v0.2.0 compatibility: Zuul 14.3.0
 
 Verified 2026-12-07 with core tag `v14.3.0+gate` (see `compat.yaml`). The driver

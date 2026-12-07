@@ -14,6 +14,6 @@ COPY --from=core /zuul /tmp/zuul-core
 RUN cp -r /tmp/zuul-core/. "$(python3 -c 'import zuul,os;print(os.path.dirname(zuul.__file__))')/" \
  && rm -rf /tmp/zuul-core
 # The driver, as an ordinary package (loaded through the entry point).
-COPY pyproject.toml README.md LICENSE /tmp/driver/
+COPY pyproject.toml README.md LICENSE NOTICE /tmp/driver/
 COPY src /tmp/driver/src
 RUN pip install --no-cache-dir --no-deps /tmp/driver && rm -rf /tmp/driver
