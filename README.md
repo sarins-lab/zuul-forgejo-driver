@@ -53,6 +53,17 @@ Not tested: real VMs with this packaging, a plain pip and systemd install, fork 
 
 Changes go through pull requests, reviewed against `docs/REVIEW.md`; releases are made from `main` after testing.
 
+### Automated checks
+
+| Workflow   | Runs on                       | What                                          | Needs                                                                                    |
+| ---------- | ----------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| CI         | pull requests, `main`         | Unit tests, package contents, Bandit, Semgrep | nothing                                                                                  |
+| CodeQL     | pull requests, `main`, weekly | CodeQL security queries                       | public repository, or Code Security and variable `ENABLE_CODEQL=true`; otherwise skipped |
+| Snyk       | pull requests, `main`, weekly | Snyk Code                                     | secret `SNYK_TOKEN`; otherwise nothing is scanned and a warning is shown                 |
+| End-to-end | by hand, version tags, weekly | The external end-to-end suites                | settings listed in `.github/workflows/e2e.yml`; otherwise skipped                        |
+
+A skipped or warning-only check is not a pass.
+
 ## Licence
 
 Apache License 2.0. Derived from Zuul's GitLab driver; see `NOTICE`.

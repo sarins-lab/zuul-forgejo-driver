@@ -1,0 +1,36 @@
+# Snyk Code (static analysis). Needs the secret SNYK_TOKEN and Snyk Code enabled
+# in the Snyk organisation; it uploads the source to Snyk. The package declares
+# no dependencies, so there is nothing for Snyk Open Source to scan.
+name: Snyk
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "43 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  code:
+    name: Snyk Code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - name: Check for a token
+        if: env.SNYK_TOKEN == ''
+        run: echo "::warning title=Snyk not run::SNYK_TOKEN is not set, nothing was scanned."
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        if: env.SNYK_TOKEN != ''
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        if: env.SNYK_TOKEN != ''
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - if: env.SNYK_TOKEN != ''
+        run: npm install -g snyk@1.1309.1
+      - if: env.SNYK_TOKEN != ''
+        run: snyk code test --severity-threshold=low

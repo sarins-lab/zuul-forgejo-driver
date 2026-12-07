@@ -1,0 +1,49 @@
+# Full end-to-end run. The harness lives outside this repository, so the job is
+# skipped until these are set:
+#   variable E2E_HARNESS_REPO  owner/name of a GitHub repository with the harness
+#   variable E2E_HARNESS_PATH  folder in it that holds tools/e2e-all.sh ("." if root)
+#   variable E2E_CORE_REPO     owner/name of the Zuul loader-change repository
+#   secret   E2E_REPOS_TOKEN   read access to the harness and the core repository
+# This repository is public, so run logs are public: only the summary table is
+# published, and the full output stays on the runner. Reproduce failures locally.
+# Run it by hand before a release; it also runs weekly and on version tags.
+name: End-to-end
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  schedule:
+    - cron: "17 2 * * 6"
+permissions:
+  contents: read
+jobs:
+  e2e:
+    name: End-to-end (Zuul 14.3.0)
+    if: vars.E2E_HARNESS_REPO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: ${{ vars.E2E_CORE_REPO }}
+          token: ${{ secrets.E2E_REPOS_TOKEN }}
+          path: core
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: ${{ vars.E2E_HARNESS_REPO }}
+          token: ${{ secrets.E2E_REPOS_TOKEN }}
+          path: harness
+          persist-credentials: false
+      - name: Run every suite
+        env:
+          HARNESS: harness/${{ vars.E2E_HARNESS_PATH || '.' }}
+        run: DRIVER=driver CORE=core STATE="$RUNNER_TEMP/e2e" "$HARNESS/tools/e2e-all.sh" 14.3.0 > "$RUNNER_TEMP/e2e.log" 2>&1
+      - name: Summary
+        if: always()
+        run: cat "$RUNNER_TEMP/e2e/logs/summary.md" >> "$GITHUB_STEP_SUMMARY"
