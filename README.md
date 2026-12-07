@@ -13,7 +13,8 @@ name is a working name.
   not have it, so this package does nothing on an unmodified Zuul. We keep that
   change in the companion repository `gateops-zuul-core`.
 - Forgejo 11 (the version tested).
-- For Zuul 14.2.0 use version 0.1.0.
+- Zuul 14.2.0: only 0.1.0 was tested with it, and 0.1.0 must not be
+  redistributed (missing upstream notices). No current version supports 14.2.0.
 
 ## Install
 
