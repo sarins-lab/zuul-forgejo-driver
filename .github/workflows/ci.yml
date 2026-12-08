@@ -54,6 +54,10 @@ jobs:
     name: Static analysis (Bandit, Semgrep)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,4 +67,13 @@ jobs:
           python-version: "3.13"
       - run: pip install bandit==1.9.4 semgrep==1.188.0
       - run: bandit -r src
-      - run: semgrep scan --error --metrics=off --disable-version-check --config p/python --config p/security-audit src
+      - run: semgrep scan --error --metrics=off --disable-version-check --config p/python --config p/security-audit --sarif-output=semgrep.sarif src
+      - name: Publish Semgrep findings to GitHub Code scanning
+        if: >-
+          always() && hashFiles('semgrep.sarif') != '' &&
+          (vars.ENABLE_CODEQL == 'true' || github.event.repository.visibility == 'public') &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
