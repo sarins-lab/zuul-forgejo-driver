@@ -1,7 +1,9 @@
 # Snyk Code (static analysis). Needs the secret SNYK_TOKEN and Snyk Code enabled
 # in the Snyk organisation; it uploads the source to Snyk. The package declares
 # no dependencies, so there is nothing for Snyk Open Source to scan.
-# Runs on main also publish the results to the Snyk web UI; other runs do not.
+# Every run uses one Snyk organisation: the repository variable SNYK_ORG, else
+# sarins-lab. SNYK_TOKEN must have access to it.
+# Runs for the current head of main also publish the results to the Snyk web UI.
 name: Snyk
 on:
   workflow_dispatch:
@@ -12,32 +14,69 @@ on:
     - cron: "43 4 * * 1"
 permissions:
   contents: read
+# Runs on main go one at a time, so an older one cannot publish after a newer
+# one. Other runs each get a group of their own.
+concurrency:
+  group: snyk-${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  cancel-in-progress: false
 jobs:
   code:
     name: Snyk Code
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     env:
-      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      # A flag only: the token itself goes to the scan step alone.
+      HAS_TOKEN: ${{ secrets.SNYK_TOKEN != '' }}
     steps:
       - name: Check for a token
-        if: env.SNYK_TOKEN == ''
+        if: env.HAS_TOKEN != 'true'
         run: echo "::warning title=Snyk not run::SNYK_TOKEN is not set, nothing was scanned."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.SNYK_TOKEN != ''
+        if: env.HAS_TOKEN == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: env.SNYK_TOKEN != ''
+        if: env.HAS_TOKEN == 'true'
         with:
           node-version: "22"
           package-manager-cache: false
-      - if: env.SNYK_TOKEN != ''
+      - if: env.HAS_TOKEN == 'true'
         run: npm install -g snyk@1.1309.1
-      - if: env.SNYK_TOKEN != ''
+      # A re-run of an old commit must not replace newer results.
+      - name: Decide whether to publish
+        id: publish
+        if: env.HAS_TOKEN == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          args=(--severity-threshold=low)
-          if [ "$GITHUB_REF" = refs/heads/main ]; then
-            args+=(--report --project-name=zuul-forgejo-driver --org=sarins-lab)
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "report=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Results not published::This is no longer the head of main."
+          fi
+      - name: Scan source code
+        if: env.HAS_TOKEN == 'true'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          SNYK_ORG: ${{ vars.SNYK_ORG || 'sarins-lab' }}
+          REPORT: ${{ steps.publish.outputs.report }}
+        run: |
+          args=(--severity-threshold=low --org="$SNYK_ORG" --sarif-file-output=snyk-code.sarif)
+          if [ "$REPORT" = true ]; then
+            args+=(--report --project-name=zuul-forgejo-driver)
           fi
           snyk code test "${args[@]}"
+      - name: Publish Snyk Code findings to GitHub Code scanning
+        if: >-
+          always() && hashFiles('snyk-code.sarif') != '' &&
+          (vars.ENABLE_CODEQL == 'true' || github.event.repository.visibility == 'public') &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: snyk-code.sarif
+          category: snyk-code

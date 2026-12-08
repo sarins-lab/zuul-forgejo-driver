@@ -64,6 +64,10 @@ Changes go through pull requests, reviewed against `docs/REVIEW.md`; releases ar
 
 A skipped or warning-only check is not a pass.
 
+Semgrep and Snyk Code findings are also uploaded to GitHub Code scanning, under the same condition as CodeQL. Pull requests from forks are not uploaded.
+
+Snyk runs in the organisation `sarins-lab`. A fork or copy sets the repository variable `SNYK_ORG` to its own; the token must have access to it.
+
 ## Licence
 
 Apache License 2.0. Derived from Zuul's GitLab driver; see `NOTICE`.
